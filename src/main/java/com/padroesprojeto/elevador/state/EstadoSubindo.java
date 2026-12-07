@@ -13,6 +13,11 @@ public class EstadoSubindo implements EstadoElevadorInt {
     public void abrirPorta(PainelElevador painel) {
         // TODO: throw new IllegalState dizendo q n abre em movimento?
     }
+
+    @Override
+    public void fecharPorta(PainelElevador painel) {
+    painel.alterarPorta(false);
+    }
     
     @Override 
     public String getStatus() {

@@ -9,7 +9,6 @@
   - Maria Laura (20242370015)
   - Luana Gabriella (20242370026)
 
-
 ## Descrição da solução
 
 A central simula um único elevador, com quantidade de pavimentos definida na inicialização. O elevador começa parado no térreo. Os botões da cabina registram destinos e acionam as portas, enquanto os botões dos pavimentos registram chamadas de subida ou descida. A central escolhe a próxima parada conforme a estratégia configurada e informa aos painéis o andar atual, o sentido de deslocamento e as solicitações pendentes.
@@ -76,7 +75,7 @@ A implementação está em desenvolvimento. Os itens abaixo descrevem como a equ
 O enunciado pede pelo menos cinco padrões implementados, além de encapsulamento, princípios SOLID, reuso, baixo acoplamento e tratamento de exceções. A atualização dos painéis via Observer é a solução prevista para substituir as mensagens provisórias com `System.out.println()`.
 
 - **E1.** Carregar automaticamente a configuração e as requisições iniciais por CSV. A leitura e os arquivos de cenário estão pendentes.
-- **E2.** Compilar e executar a partir da raiz com JDK 17 e Maven.
+- **E2.** Compilar e executar a partir da raiz com JDK 21 e Maven.
 - **E3.** Demonstrar as estratégias com o mesmo cenário. O exemplo do enunciado usa 10 pavimentos, começa no andar 5 com a porta aberta e inclui destinos internos para 1 e 8 e chamadas externas em 3 (subida) e 7 (descida). A simulação desse cenário ainda está pendente.
 
 ## Como executar
@@ -87,5 +86,3 @@ Na raiz do projeto, execute os comandos abaixo em ordem. Rode o segundo após a 
 mvn clean compile
 java -cp target/classes com.padroesprojeto.elevador.Main
 ```
-
-**Estado atual** — Uma compilação limpa ainda falha por referências a tipos indefinidos, como `strategy`, `painel` e `comando`. A classe `Main` ainda é um ponto de entrada provisório.

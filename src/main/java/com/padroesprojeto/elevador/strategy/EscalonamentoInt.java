@@ -1,6 +1,8 @@
 package com.padroesprojeto.elevador.strategy;
 
-public interface EscalonamentoInt {
-    public int proximoAndar(p PainelElevador);
+import com.padroesprojeto.elevador.PainelElevador;
 
+public interface EscalonamentoInt {
+
+    int proximoAndar(PainelElevador painel);
 }
