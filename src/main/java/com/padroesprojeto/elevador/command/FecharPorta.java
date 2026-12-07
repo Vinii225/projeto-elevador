@@ -1,9 +1,14 @@
 package com.padroesprojeto.elevador.command;
 
-public class FecharPorta implements Comando{
-    private painel PainelElevador;
+import com.padroesprojeto.elevador.PainelElevador;
 
+public class FecharPorta implements ComandoInt {
+    private final PainelElevador painel;
+
+    public FecharPorta(PainelElevador painel) {
+        this.painel = painel;
+    }
     public void execute() {
-        System.out.println("fechou");
+        painel.fecharPorta();
     }
 }

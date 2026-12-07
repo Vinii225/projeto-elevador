@@ -1,10 +1,20 @@
 package com.padroesprojeto.elevador.command;
 
-public class SolicitarAndar implements Comando {
-    private painel PainelElevador;
-    private requisicao requisicao;
+import java.util.Objects;
 
-    public void execute() {
-        System.out.println("fechou");
+public class Botao {
+
+    private ComandoInt comando;
+
+    public Botao(ComandoInt comando) {
+        setComando(comando);
+    }
+
+    public void setComando(ComandoInt comando) {
+        this.comando = Objects.requireNonNull(comando);
+    }
+
+    public void pressionar() {
+        comando.execute();
     }
 }

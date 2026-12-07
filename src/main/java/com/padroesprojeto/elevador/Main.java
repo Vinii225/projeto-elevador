@@ -1,6 +1,6 @@
 package com.padroesprojeto.elevador;
 
-import com.padroesprojeto.elevador.CentralElevador;
+import com.padroesprojeto.elevador.PainelElevador;
 
 public class Main {
     public static void main(String[] args) {

@@ -1,9 +1,15 @@
 package com.padroesprojeto.elevador.command;
 
-public class AbrirPorta implements Comando {
-    private painel PainelElevador;
+import com.padroesprojeto.elevador.PainelElevador;
+
+public class AbrirPorta implements ComandoInt {
+    private final PainelElevador painel;
+
+    public AbrirPorta(PainelElevador painel) {
+        this.painel = painel;
+    }
 
     public void execute() {
-        System.out.println("abriu");
+        painel.abrirPorta();
     }
 }
