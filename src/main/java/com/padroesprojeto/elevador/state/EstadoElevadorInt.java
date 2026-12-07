@@ -1,19 +1,14 @@
 package com.padroesprojeto.elevador.state;
 
+import com.padroesprojeto.elevador.PainelElevador;
+
 public interface EstadoElevadorInt {
-    public void movimentar(p PainelElevador) {
-        // TODO: implementar
-    }
+
+    void movimentar(PainelElevador painel);
     
-    public void abrirPorta(p PainelElevador) {
-        // TODO: implementar
-    }
+    void abrirPorta(PainelElevador painel);
 
-    public void fecharPorta(p PainelElevador) {
-        // TODO: implementar
-    }
+    void fecharPorta(PainelElevador painel);
 
-    public String getStatus() {
-        // TODO: implementar
-    }
+    String getStatus();
 }

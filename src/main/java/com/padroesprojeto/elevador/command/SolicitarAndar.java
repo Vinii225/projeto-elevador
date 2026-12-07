@@ -1,20 +1,20 @@
 package com.padroesprojeto.elevador.command;
 
-import java.util.Objects;
+import com.padroesprojeto.elevador.PainelElevador;
+import com.padroesprojeto.elevador.model.Requisicao;
 
-public class Botao {
+public class SolicitarAndar implements ComandoInt {
 
-    private ComandoInt comando;
+    private final PainelElevador painel;
+    private final Requisicao requisicao;
 
-    public Botao(ComandoInt comando) {
-        setComando(comando);
+    public SolicitarAndar(PainelElevador painel, Requisicao requisicao) {
+        this.painel = painel;
+        this.requisicao = requisicao;
     }
 
-    public void setComando(ComandoInt comando) {
-        this.comando = Objects.requireNonNull(comando);
-    }
-
-    public void pressionar() {
-        comando.execute();
+    @Override
+    public void execute() {
+        painel.solicitar(requisicao);
     }
 }

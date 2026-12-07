@@ -1,19 +1,26 @@
 package com.padroesprojeto.elevador.state;
 
+import com.padroesprojeto.elevador.PainelElevador;
+
 public class EstadoParado implements EstadoElevadorInt {
-    public void movimentar() {
-        // TODO: implementar
+    
+    @Override 
+    public void movimentar(PainelElevador painel) {
+        painel.iniciarPercurso();
     }
 
-    public void abrirPorta() {
-        // TODO: implementar
+    @Override 
+    public void abrirPorta(PainelElevador painel) {
+        painel.alterarPorta(true);
     }
 
-    public void fecharPorta() {
-        // TODO: implementar
+    @Override 
+    public void fecharPorta(PainelElevador painel) {
+        painel.alterarPorta(false);
     }
 
+    @Override
     public String getStatus() {
-        // TODO: implementar
+        return "Parado";
     }
 }

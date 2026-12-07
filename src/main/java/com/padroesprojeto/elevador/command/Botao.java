@@ -2,15 +2,15 @@ package com.padroesprojeto.elevador.command;
 
 import java.util.Objects;
 
-import lombok.Setter;
 public class Botao {
-    private Comando comando;
 
-    public Botao(Comando comando) {
+    private ComandoInt comando;
+
+    public Botao(ComandoInt comando) {
         setComando(comando);
     }
 
-    public setComando(Comando comando) {
+    public void setComando(ComandoInt comando) {
         this.comando = Objects.requireNonNull(comando);
     }
 
