@@ -11,20 +11,20 @@
 
 ## Descrição da solução
 
-A central simula um único elevador, com quantidade de pavimentos definida na inicialização. O elevador começa parado no térreo. Os botões da cabina registram destinos e acionam as portas, enquanto os botões dos pavimentos registram chamadas de subida ou descida. A central escolhe a próxima parada conforme a estratégia configurada e informa aos painéis o andar atual, o sentido de deslocamento e as solicitações pendentes.
+O projeto simula o controle de um elevador e está em desenvolvimento. Atualmente, `PainelElevador` mantém o andar, a porta, o estado e as requisições. A classe `Main` cria uma requisição interna para o terceiro andar e executa a movimentação usando a estratégia FCFS.
 
 [Enunciado do projeto](docs/%5BPPS%5D-20262-projeto-elevador.pdf)
 
 ## Classes e padrões de projeto
 
-A classe `Main` é o ponto de entrada da aplicação. A `CentralElevador` vai coordenar as requisições, as portas e o movimento. O código atual contém os esboços de Command e Strategy. O diagrama abaixo mostra também os componentes previstos para a implementação.
+A classe `Main` inicia a demonstração, e `PainelElevador` controla os dados e as operações do elevador. No pacote `model`, `Requisicao` representa uma chamada, enquanto `TipoRequisicao` e `Direcao` identificam seu tipo e sentido.
 
-- **Command** — `Botao` aciona a interface `Comando`. As classes `SolicitarAndar`, `AbrirPorta` e `FecharPorta` representam as ações dos botões.
-- **Strategy** — a central vai delegar a escolha da próxima parada à interface `escalonamento`. As classes `fcfs` e `sstf` estão esboçadas, e o SCAN está previsto no diagrama.
-- **State** — `EstadoElevador` vai organizar o comportamento da central quando ela estiver parada, subindo ou descendo.
-- **Observer** — a central vai notificar `PainelInterno` e `PainelExterno` quando houver atualização.
-- **Iterator** — `ListaRequisicoes` vai fornecer um iterador para percorrer as solicitações sem expor sua coleção interna.
-- **Chain of Responsibility** — os validadores de porta, peso e emergência vão verificar em sequência se o elevador pode se mover.
+- **Command** — `Botao` executa um `ComandoInt`. `SolicitarAndar`, `AbrirPorta` e `FecharPorta` encaminham as ações ao painel.
+- **Strategy** — `EscalonamentoInt` define a escolha do próximo andar. `FCFS` seleciona a primeira requisição. `SSTF` e `SCAN` ainda precisam ser implementados, assim como a seleção da estratégia.
+- **State** — `EstadoElevadorInt`, `EstadoParado`, `EstadoSubindo` e `EstadoDescendo` definem o comportamento do painel em cada estado.
+- **Observer** — `ObserverInt`, `PainelInterno` e `PainelExterno` estão definidos. A ligação para receber atualizações do elevador ainda está pendente.
+- **Iterator** — previsto no diagrama para percorrer as requisições.
+- **Chain of Responsibility** — prevista no diagrama para as validações de porta, peso e emergência.
 
 ## Estrutura do projeto
 
@@ -35,29 +35,46 @@ projeto-elevador/
 ├── pom.xml
 ├── docs/
 │   ├── [PPS]-20262-projeto-elevador.pdf
+│   ├── DiagramaUML.png
 │   └── ideacao.png
 └── src/main/java/com/padroesprojeto/elevador/
-    ├── CentralElevador.java
     ├── Main.java
+    ├── PainelElevador.java
     ├── command/
     │   ├── AbrirPorta.java
     │   ├── Botao.java
-    │   ├── Comando.java
+    │   ├── ComandoInt.java
     │   ├── FecharPorta.java
     │   └── SolicitarAndar.java
+    ├── model/
+    │   ├── Direcao.java
+    │   ├── Requisicao.java
+    │   └── TipoRequisicao.java
+    ├── observer/
+    │   ├── ObserverInt.java
+    │   ├── PainelExterno.java
+    │   └── PainelInterno.java
+    ├── state/
+    │   ├── EstadoDescendo.java
+    │   ├── EstadoElevadorInt.java
+    │   ├── EstadoParado.java
+    │   └── EstadoSubindo.java
     └── strategy/
-        ├── escalonamento.java
-        ├── fcfs.java
-        └── sstf.java
+        ├── EscalonamentoInt.java
+        ├── FCFS.java
+        ├── SCAN.java
+        └── SSTF.java
 ```
 
 ## Diagrama de classes
 
-![Diagrama UML da Central de Elevador com os seis padrões de projeto](docs/Diagrama%20UML%20da%20Central%20de%20Elevador.png)
+O diagrama representa a arquitetura planejada e inclui componentes ainda em desenvolvimento.
+
+![Diagrama UML da Central de Elevador com os seis padrões de projeto](docs/DiagramaUML.png)
 
 ## Requisitos funcionais
 
-A implementação está em desenvolvimento. Os itens abaixo descrevem como a equipe pretende atender ao enunciado.
+A implementação está em desenvolvimento. Os itens abaixo descrevem os requisitos do enunciado e a solução planejada.
 
 - **a.** Configurar a quantidade fixa de pavimentos na criação da central e iniciar o elevador parado no térreo.
 - **b.** Registrar múltiplos destinos da cabina na lista de requisições.
@@ -80,7 +97,7 @@ O enunciado pede pelo menos cinco padrões implementados, além de encapsulament
 
 ## Como executar
 
-Na raiz do projeto, execute os comandos abaixo em ordem. Rode o segundo após a compilação concluir com sucesso.
+Com JDK 21 e Maven instalados, execute os comandos abaixo na raiz do projeto. A demonstração atual cria uma solicitação interna para o terceiro andar e imprime o andar, o estado e a situação da porta a cada passo.
 
 ```bash
 mvn clean compile
