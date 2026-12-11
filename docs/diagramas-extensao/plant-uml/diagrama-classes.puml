@@ -1,0 +1,217 @@
+@startuml diagrama-elevador
+title Projeto Elevador — Diagrama de classes e padrões
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam ArrowColor #34495E
+skinparam ClassBorderColor #34495E
+skinparam ClassBackgroundColor #F8FBFF
+skinparam InterfaceBackgroundColor #E8F8F5
+skinparam AbstractClassBackgroundColor #FFF4E5
+
+legend right
+  **Legenda dos padrões**
+  <<Singleton>> controle único do elevador
+  <<State>> comportamento conforme o estado
+  <<Strategy>> algoritmo de escalonamento
+  <<Command>> ações encapsuladas em objetos
+  <<Observer>> atualização dos painéis
+  <<Iterator>> percurso da fila de requisições
+  <<Chain>> validações encadeadas da carga
+endlegend
+
+package "com.padroesprojeto.elevador" {
+  class Main
+  class MenuConsole
+  class PainelElevador <<Singleton>> {
+    - instancia : PainelElevador
+    - cabine : Cabine
+    - strategy : EscalonamentoInt
+    - requisicoes : ListaRequisicoes
+    - cadeiaCarga : ValidadorCarga
+    + inicializar(totalPavimentos : int)
+    + getInstance() : PainelElevador
+    + solicitar(requisicao : Requisicao)
+    + movimentar()
+    + avancar(sentido : int)
+    + abrirPorta()
+    + fecharPorta()
+    + setStrategy(strategy : EscalonamentoInt)
+  }
+  class LeitorCSV
+  class ExportadorCSV
+}
+
+package "model" {
+  class Cabine {
+    - andarAtual : int
+    - destino : int
+    - totalPavimentos : int
+    - portaAberta : boolean
+    - estado : EstadoElevadorInt
+  }
+  class Requisicao {
+    - andar : int
+    - tipo : TipoRequisicao
+    - direcao : Direcao
+  }
+  enum Direcao {
+    SUBIR
+    DESCER
+    NENHUMA
+  }
+  enum TipoRequisicao {
+    INTERNA
+    EXTERNA
+  }
+}
+
+package "state" {
+  interface EstadoElevadorInt {
+    + movimentar(painel : PainelElevador)
+    + abrirPorta(painel : PainelElevador)
+    + fecharPorta(painel : PainelElevador)
+    + getStatus() : String
+  }
+  class EstadoParado
+  class EstadoSubindo
+  class EstadoDescendo
+}
+
+package "strategy" {
+  interface EscalonamentoInt {
+    + proximoAndar(painel : PainelElevador) : int
+  }
+  class FCFS
+  class SSTF
+  class SCAN
+}
+
+package "command" {
+  interface ComandoInt {
+    + execute()
+  }
+  class Botao {
+    - comando : ComandoInt
+    + pressionar()
+  }
+  class AbrirPorta
+  class FecharPorta
+  class SolicitarAndar {
+    - requisicao : Requisicao
+  }
+}
+
+package "observer" {
+  interface SubjectInt {
+    + subscribe(observer : ObserverInt)
+    + unsubscribe(observer : ObserverInt)
+    + notifyObservers(andar : int, status : String, requisicoes : String)
+  }
+  interface ObserverInt {
+    + update(andar : int, status : String, requisicoes : String)
+  }
+  class NotificadorEventos
+  class PainelInterno
+  class PainelExterno {
+    - pavimento : int
+  }
+}
+
+package "interator" {
+  interface ColetaRequisicoes {
+    + adicionarIterador(requisicao : Requisicao)
+    + removerIterador(requisicao : Requisicao)
+    + criarIterador() : IteradorRequisicao
+  }
+  interface IteradorRequisicao {
+    + hasNext() : boolean
+    + next() : Requisicao
+  }
+  class ListaRequisicoes
+  class IteradorConcreto
+}
+
+package "chain" {
+  abstract class ValidadorCarga {
+    # proximo : ValidadorCarga
+    + definirProximo(proximo : ValidadorCarga) : ValidadorCarga
+    + validar(painel : PainelElevador) : String
+  }
+  class ValidadorLimitePessoas
+  class ValidadorPesoMaximo
+  class ValidadorStatusCarga
+}
+
+' State
+EstadoElevadorInt <|.. EstadoParado
+EstadoElevadorInt <|.. EstadoSubindo
+EstadoElevadorInt <|.. EstadoDescendo
+Cabine *-- EstadoElevadorInt : estado atual
+EstadoElevadorInt ..> PainelElevador : executa ações
+
+' Strategy
+EscalonamentoInt <|.. FCFS
+EscalonamentoInt <|.. SSTF
+EscalonamentoInt <|.. SCAN
+PainelElevador o-- EscalonamentoInt : estratégia selecionada
+EscalonamentoInt ..> PainelElevador
+
+' Command
+ComandoInt <|.. AbrirPorta
+ComandoInt <|.. FecharPorta
+ComandoInt <|.. SolicitarAndar
+Botao o-- ComandoInt : comando atual
+AbrirPorta --> PainelElevador
+FecharPorta --> PainelElevador
+SolicitarAndar --> PainelElevador
+SolicitarAndar --> Requisicao
+
+' Observer
+SubjectInt <|.. NotificadorEventos
+ObserverInt <|.. PainelInterno
+ObserverInt <|.. PainelExterno
+NotificadorEventos o-- ObserverInt : observadores
+PainelElevador *-- NotificadorEventos
+PainelElevador ..> SubjectInt
+
+' Iterator
+ColetaRequisicoes <|.. ListaRequisicoes
+IteradorRequisicao <|.. IteradorConcreto
+ListaRequisicoes *-- Requisicao : fila
+ListaRequisicoes ..> IteradorConcreto : cria
+IteradorConcreto --> Requisicao
+PainelElevador *-- ListaRequisicoes
+
+' Chain of Responsibility
+ValidadorCarga <|-- ValidadorLimitePessoas
+ValidadorCarga <|-- ValidadorPesoMaximo
+ValidadorCarga <|-- ValidadorStatusCarga
+ValidadorCarga o--> ValidadorCarga : próximo
+PainelElevador *-- ValidadorLimitePessoas : início da cadeia
+ValidadorCarga ..> PainelElevador : valida carga
+
+' Modelo e controle
+PainelElevador *-- Cabine
+Requisicao --> Direcao
+Requisicao --> TipoRequisicao
+PainelElevador --> ExportadorCSV
+LeitorCSV ..> Botao
+LeitorCSV ..> SolicitarAndar
+LeitorCSV ..> Requisicao
+MenuConsole --> PainelElevador
+MenuConsole --> Botao
+MenuConsole --> LeitorCSV
+Main --> PainelElevador
+Main --> MenuConsole
+Main --> PainelInterno
+Main --> PainelExterno
+PainelElevador ..> ObserverInt : notifica
+
+note "O pacote `interator` preserva o nome usado no código-fonte.\nEmbora o padrão seja normalmente escrito como Iterator,\no diagrama acompanha a implementação existente." as N1
+N1 .. ListaRequisicoes
+
+@enduml
