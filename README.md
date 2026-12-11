@@ -71,9 +71,7 @@ projeto-elevador/
 ├── historico_elevador.csv
 ├── docs/
 │   ├── [PPS]-20262-projeto-elevador.pdf
-│   ├── DiagramaUML.png
 │   ├── DiagramaClassesAtual.svg
-│   ├── Captura de tela 2026-12-11 022456.png
 │   └── ideacao.png
 └── src/main/java/com/padroesprojeto/elevador/
     ├── ExportadorCSV.java
@@ -122,7 +120,7 @@ projeto-elevador/
 
 ## Diagrama de classes
 
-O diagrama vetorial abaixo reflete os nomes reais das principais classes e interfaces, suas relações e os sete padrões. Métodos auxiliares e alguns atributos foram omitidos para manter a leitura clara. As imagens anteriores (`DiagramaUML.png` e `Captura de tela 2026-12-11 022456.png`) foram mantidas no repositório, mas não são a referência principal da arquitetura atual.
+O diagrama vetorial abaixo reflete os nomes reais das principais classes e interfaces, suas relações e os sete padrões. Métodos auxiliares e alguns atributos foram omitidos para manter a leitura clara.
 
 ![Diagrama atual de classes da Central de Comando de Elevador](docs/DiagramaClassesAtual.svg)
 
