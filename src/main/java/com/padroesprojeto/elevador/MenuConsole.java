@@ -27,6 +27,8 @@ public class MenuConsole {
     }
 
     public void iniciar() {
+
+        System.out.println("[INICIALIZAÇÃO] " + leitorCSV.carregarRequisicoes("requisicoes.csv", painel));
         int opcao = -1;
 
         while (opcao != 0) {

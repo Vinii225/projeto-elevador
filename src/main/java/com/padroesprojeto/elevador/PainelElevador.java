@@ -15,7 +15,7 @@ import com.padroesprojeto.elevador.state.EstadoDescendo;
 import com.padroesprojeto.elevador.state.EstadoParado;
 import com.padroesprojeto.elevador.state.EstadoSubindo;
 import com.padroesprojeto.elevador.strategy.EscalonamentoInt;
-import com.padroesprojeto.elevador.strategy.FCFS;
+import com.padroesprojeto.elevador.strategy.SCAN;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +35,7 @@ public class PainelElevador {
     private PainelElevador(int totalPavimentos) {
         this.cabine = new Cabine(totalPavimentos);
         this.notificador = new NotificadorEventos();
-        this.strategy = new FCFS();
+        this.strategy = new SCAN();
         this.requisicoes = new ListaRequisicoes();
         this.cadeiaCarga = new ValidadorLimitePessoas();
         this.cadeiaCarga
