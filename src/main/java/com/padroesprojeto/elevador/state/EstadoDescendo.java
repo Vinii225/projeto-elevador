@@ -11,7 +11,7 @@ public class EstadoDescendo implements EstadoElevadorInt {
 
     @Override
     public void abrirPorta(PainelElevador painel) {
-        // TODO: throw new IllegalState?
+        throw new IllegalStateException("Não é possível abrir a porta com o elevador em movimento.");
     }
 
     @Override

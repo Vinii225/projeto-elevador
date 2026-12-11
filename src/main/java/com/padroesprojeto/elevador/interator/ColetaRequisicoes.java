@@ -1,5 +1,3 @@
-//Define como criar um iterador e acessar a coleção.
-
 package com.padroesprojeto.elevador.interator;
 import com.padroesprojeto.elevador.model.Requisicao;
 

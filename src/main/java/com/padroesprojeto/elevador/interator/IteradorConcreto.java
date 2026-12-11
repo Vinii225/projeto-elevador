@@ -1,5 +1,4 @@
 //Controla a posição durante a iteração.
-
 package com.padroesprojeto.elevador.interator;
 import com.padroesprojeto.elevador.model.Requisicao;
 

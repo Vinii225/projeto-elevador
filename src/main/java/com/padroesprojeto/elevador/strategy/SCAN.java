@@ -9,7 +9,10 @@ public class SCAN implements EscalonamentoInt {
     private int sentido = 1;
 
     @Override
-    public int proximoAndar(PainelElevador painel){
+    public int proximoAndar(PainelElevador painel) {
+        if (painel.estaVazia()) {
+            return painel.getAndarAtual();
+        }
 
         IteradorRequisicao iterador = painel.criarItearadorRequisicoes();
 
@@ -20,14 +23,15 @@ public class SCAN implements EscalonamentoInt {
             Requisicao requisicao = iterador.next();
             int andar = requisicao.getAndar();
 
-            if (sentido == 1 && andar > andarAtual) {
+            if (andar == andarAtual) {
+                return andar;
+            }
 
+            if (sentido == 1 && andar > andarAtual) {
                 if (proximoAndar == -1 || andar < proximoAndar) {
                     proximoAndar = andar;
                 }
-
             } else if (sentido == -1 && andar < andarAtual) {
-
                 if (proximoAndar == -1 || andar > proximoAndar) {
                     proximoAndar = andar;
                 }
@@ -39,9 +43,6 @@ public class SCAN implements EscalonamentoInt {
         }
 
         sentido *= -1;
-
         return proximoAndar(painel);
     }
 }
-
-

@@ -19,4 +19,3 @@ public class FCFS implements EscalonamentoInt {
     }
 }
 
-//com a implementação do interator que eu fiz o fcfs não vai mais precisar sabervde nada da estrutura interna

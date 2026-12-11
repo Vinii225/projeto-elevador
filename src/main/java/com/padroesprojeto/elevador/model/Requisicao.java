@@ -25,7 +25,6 @@ public class    Requisicao {
 
     @Override
     public String toString() {
-        // Info: eis que vc n curte emoji mas aqui faz sentido colocar...
         if (direcao == Direcao.SUBIR) {
             return andar + "↑";
         } else if (direcao == Direcao.DESCER) {

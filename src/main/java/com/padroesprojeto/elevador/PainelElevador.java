@@ -1,5 +1,9 @@
 package com.padroesprojeto.elevador;
 
+import com.padroesprojeto.elevador.chain.ValidadorCarga;
+import com.padroesprojeto.elevador.chain.ValidadorLimitePessoas;
+import com.padroesprojeto.elevador.chain.ValidadorPesoMaximo;
+import com.padroesprojeto.elevador.chain.ValidadorStatusCarga;
 import com.padroesprojeto.elevador.interator.IteradorRequisicao;
 import com.padroesprojeto.elevador.interator.ListaRequisicoes;
 import com.padroesprojeto.elevador.model.Cabine;
@@ -13,6 +17,9 @@ import com.padroesprojeto.elevador.state.EstadoSubindo;
 import com.padroesprojeto.elevador.strategy.EscalonamentoInt;
 import com.padroesprojeto.elevador.strategy.FCFS;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class PainelElevador {
 
     private static PainelElevador instancia;
@@ -21,29 +28,33 @@ public class PainelElevador {
     private final SubjectInt notificador;
     private EscalonamentoInt strategy;
     private final ListaRequisicoes requisicoes;
+    private final List<Double> pesosPassageiros = new ArrayList<>();
+    private final ValidadorCarga cadeiaCarga;
+    private final ExportadorCSV exportador = new ExportadorCSV();
 
     private PainelElevador(int totalPavimentos) {
         this.cabine = new Cabine(totalPavimentos);
         this.notificador = new NotificadorEventos();
         this.strategy = new FCFS();
         this.requisicoes = new ListaRequisicoes();
+        this.cadeiaCarga = new ValidadorLimitePessoas();
+        this.cadeiaCarga
+                .definirProximo(new ValidadorPesoMaximo())
+                .definirProximo(new ValidadorStatusCarga());
     }
-
-    private final StringBuilder historico = new StringBuilder();
-    private final ExportadorCSV exportador = new ExportadorCSV();
 
     public void registrarHistorico() {
-
-        historico.append(cabine.getAndarAtual()).append(",");
-        historico.append(getStatus()).append(",");
-        historico.append(cabine.isPortaAberta()).append(",");
-        historico.append(cabine.getDestino()).append(",");
-        historico.append("\"").append(requisicoes).append("\"");
-        historico.append("\n");
+        exportador.registrar(
+                cabine.getAndarAtual(),
+                getStatus(),
+                cabine.isPortaAberta(),
+                cabine.getDestino(),
+                requisicoes.toString()
+        );
     }
 
-    public void exportarHistorico() {
-        exportador.exportar(historico.toString());
+    public String exportarHistorico() {
+        return exportador.exportar();
     }
 
     public static synchronized void inicializar(int totalPavimentos) {
@@ -93,6 +104,7 @@ public class PainelElevador {
     }
 
     public void movimentar() {
+        this.cadeiaCarga.validar(this);
         cabine.getEstado().movimentar(this);
         registrarHistorico();
         notifyObservers();
@@ -132,9 +144,14 @@ public class PainelElevador {
         abrirPorta();
     }
 
-    public void definirAndarInicial(int andar) {cabine.setAndarAtual(andar);}
+    public void definirAndarInicial(int andar) {
+        cabine.setAndarAtual(andar);
+        notifyObservers();
+    }
 
-    public boolean estaVazia() {return requisicoes.estaVazia();}
+    public boolean estaVazia() {
+        return requisicoes.estaVazia();
+    }
 
     public void setStrategy(EscalonamentoInt strategy) {
         this.strategy = strategy;
@@ -160,5 +177,40 @@ public class PainelElevador {
         return cabine.isPortaAberta();
     }
 
+    public void embarcarPassageiro(double pesoKg) {
+        if (pesoKg <= 0 || pesoKg > 350) {
+            throw new IllegalArgumentException("Peso inválido. Informe um valor entre 1 kg e 350 kg.");
+        }
+        pesosPassageiros.add(pesoKg);
+    }
 
+    public void desembarcarUltimo() {
+        if (!pesosPassageiros.isEmpty()) {
+            pesosPassageiros.remove(pesosPassageiros.size() - 1);
+        }
+    }
+
+    public void desembarcarTodos() {
+        pesosPassageiros.clear();
+    }
+
+    public int getQuantidadePassageiros() {
+        return pesosPassageiros.size();
+    }
+
+    public double getPesoTotal() {
+        double soma = 0.0;
+        for (double peso : pesosPassageiros) {
+            soma += peso;
+        }
+        return soma;
+    }
+
+    public String getResumoCarga() {
+        try {
+            return cadeiaCarga.validar(this);
+        } catch (IllegalStateException e) {
+            return "BLOQUEADO: " + e.getMessage();
+        }
+    }
 }

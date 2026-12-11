@@ -7,6 +7,6 @@ import com.padroesprojeto.elevador.model.Requisicao;
 public interface IteradorRequisicao {
 
     boolean hasNext();
-    Requisicao next(); //laurita(eu): vai retorna a próxima requisição e avança a posição do iterador
+    Requisicao next();
 
 }
