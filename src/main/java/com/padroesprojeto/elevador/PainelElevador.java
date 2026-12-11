@@ -1,8 +1,7 @@
 package com.padroesprojeto.elevador;
 
-import java.util.ArrayList;
-import java.util.List;
-
+import com.padroesprojeto.elevador.interator.IteradorRequisicao;
+import com.padroesprojeto.elevador.interator.ListaRequisicoes;
 import com.padroesprojeto.elevador.model.Cabine;
 import com.padroesprojeto.elevador.model.Requisicao;
 import com.padroesprojeto.elevador.observer.NotificadorEventos;
@@ -21,13 +20,30 @@ public class PainelElevador {
     private final Cabine cabine;
     private final SubjectInt notificador;
     private EscalonamentoInt strategy;
-    private final List<Requisicao> requisicoes;
+    private final ListaRequisicoes requisicoes;
 
     private PainelElevador(int totalPavimentos) {
         this.cabine = new Cabine(totalPavimentos);
         this.notificador = new NotificadorEventos();
         this.strategy = new FCFS();
-        this.requisicoes = new ArrayList<>();
+        this.requisicoes = new ListaRequisicoes();
+    }
+
+    private final StringBuilder historico = new StringBuilder();
+    private final ExportadorCSV exportador = new ExportadorCSV();
+
+    public void registrarHistorico() {
+
+        historico.append(cabine.getAndarAtual()).append(",");
+        historico.append(getStatus()).append(",");
+        historico.append(cabine.isPortaAberta()).append(",");
+        historico.append(cabine.getDestino()).append(",");
+        historico.append("\"").append(requisicoes).append("\"");
+        historico.append("\n");
+    }
+
+    public void exportarHistorico() {
+        exportador.exportar(historico.toString());
     }
 
     public static synchronized void inicializar(int totalPavimentos) {
@@ -58,7 +74,7 @@ public class PainelElevador {
     }
 
     public void solicitar(Requisicao requisicao) {
-        requisicoes.add(requisicao);
+        requisicoes.adicionarIterador(requisicao);
         notifyObservers();
     }
 
@@ -78,11 +94,12 @@ public class PainelElevador {
 
     public void movimentar() {
         cabine.getEstado().movimentar(this);
+        registrarHistorico();
         notifyObservers();
     }
 
     public void iniciarPercurso() {
-        if (requisicoes.isEmpty()) {
+        if (requisicoes.estaVazia()) {
             return;
         }
 
@@ -110,10 +127,14 @@ public class PainelElevador {
     }
 
     private void chegar() {
-        requisicoes.removeIf(r -> r.getAndar() == cabine.getAndarAtual());
+        requisicoes.removerPorAndar(cabine.getAndarAtual());
         cabine.setEstado(new EstadoParado());
         abrirPorta();
     }
+
+    public void definirAndarInicial(int andar) {cabine.setAndarAtual(andar);}
+
+    public boolean estaVazia() {return requisicoes.estaVazia();}
 
     public void setStrategy(EscalonamentoInt strategy) {
         this.strategy = strategy;
@@ -127,8 +148,8 @@ public class PainelElevador {
         return cabine.getTotalPavimentos();
     }
 
-    public List<Requisicao> getRequisicoes() {
-        return requisicoes;
+    public IteradorRequisicao criarItearadorRequisicoes() {
+        return requisicoes.criarIterador();
     }
 
     public String getStatus() {
@@ -138,4 +159,6 @@ public class PainelElevador {
     public boolean isPortaAberta() {
         return cabine.isPortaAberta();
     }
+
+
 }
