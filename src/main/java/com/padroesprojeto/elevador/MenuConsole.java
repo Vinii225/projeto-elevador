@@ -147,9 +147,13 @@ public class MenuConsole {
     }
 
     private void fecharPorta() {
-        botao.setComando(new FecharPorta(painel));
-        botao.pressionar();
-        System.out.println("Porta fechada.");
+        try {
+            botao.setComando(new FecharPorta(painel));
+            botao.pressionar();
+            System.out.println("Comando de fechamento executado.");
+        } catch (IllegalStateException e) {
+            System.out.println("[BLOQUEADO PELO STATE]: " + e.getMessage());
+        }
     }
 
     private void gerenciarPassageiros() {

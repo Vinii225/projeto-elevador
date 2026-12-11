@@ -117,7 +117,7 @@ public class PainelElevador {
 
         int proximo = strategy.proximoAndar(this);
         cabine.setDestino(proximo);
-        fecharPorta();
+        alterarPorta(false);
 
         if (proximo > cabine.getAndarAtual()) {
             cabine.setEstado(new EstadoSubindo());
@@ -126,7 +126,6 @@ public class PainelElevador {
         } else {
             chegar();
         }
-        notifyObservers();
     }
 
     public void avancar(int sentido) {
@@ -141,7 +140,7 @@ public class PainelElevador {
     private void chegar() {
         requisicoes.removerPorAndar(cabine.getAndarAtual());
         cabine.setEstado(new EstadoParado());
-        abrirPorta();
+        alterarPorta(true);
     }
 
     public void definirAndarInicial(int andar) {

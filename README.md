@@ -41,6 +41,38 @@ O código implementa sete padrões GoF:
 
 **Limitação conhecida:** ao chegar a um pavimento, `PainelElevador` remove todas as requisições daquele andar. Se houver chamadas externas de sentidos diferentes no mesmo pavimento, ambas podem ser removidas juntas, mesmo que uma não tenha sido atendida no sentido solicitado.
 
+## Atendimento dos requisitos do enunciado
+
+### Requisitos funcionais
+
+- **a) Um único elevador parametrizável:** `PainelElevador` usa Singleton para centralizar uma única central de comando. A quantidade de pavimentos é informada ao criar `Cabine`, fica armazenada em um atributo `final` e não pode ser alterada. A inicialização padrão ocorre no andar 0, parado e com a porta aberta.
+- **b) Requisições internas:** `MenuConsole` registra destinos internos como `Requisicao` do tipo `INTERNA`. A `ListaRequisicoes` permite manter várias solicitações simultaneamente.
+- **c) Botões internos e controle da porta:** `SolicitarAndar`, `AbrirPorta` e `FecharPorta` implementam ações encapsuladas pelo padrão Command. Os andares válidos são 0 até o último pavimento configurado.
+- **d) Estado parado:** `EstadoParado` representa o elevador aguardando novas requisições.
+- **e) Porta aberta quando parado:** ao chegar, o elevador fica em `EstadoParado` com a porta aberta. O comando de fechamento não deixa o elevador parado com a porta fechada: com requisições pendentes, ele inicia o percurso; sem requisições, a ação é bloqueada.
+- **f) Sentido do percurso:** `PainelElevador.iniciarPercurso()` compara o andar atual com o destino e seleciona `EstadoSubindo` ou `EstadoDescendo`.
+- **g) Porta fechada ao iniciar o percurso:** o início do percurso chama `alterarPorta(false)` antes de mudar para o estado de subida ou descida.
+- **h) Controle automático da porta:** a porta fecha no início do percurso e abre ao chegar ao destino, sem depender de uma ação manual durante o deslocamento.
+- **i) Atualização do painel durante o movimento:** `NotificadorEventos` distribui andar, estado e requisições para `PainelInterno` e `PainelExterno` por meio do padrão Observer.
+- **j) Chegada ao destino:** `chegar()` remove as requisições atendidas daquele pavimento, muda o estado para `Parado` e abre a porta. A notificação ocorre após a atualização completa do estado.
+- **k) Chamadas externas:** `MenuConsole` permite informar o pavimento e a direção (`SUBIR` ou `DESCER`). Essas solicitações são armazenadas como requisições do tipo `EXTERNA`.
+- **l) Priorização por sentido:** a estratégia `SCAN` mantém o sentido ativo, atende requisições compatíveis no caminho e só inverte no extremo físico do elevador.
+- **m) Algoritmos de escalonamento:** o projeto oferece FCFS, SSTF e SCAN, cada um implementado em uma classe própria.
+- **n) Troca em tempo de execução:** `MenuConsole` permite selecionar FCFS, SSTF ou SCAN sem alteração no código da central. O padrão Strategy permite substituir o algoritmo por meio de `setStrategy()`.
+- **o) Fim das solicitações:** quando a fila fica vazia, o elevador permanece no pavimento em que terminou, no estado `Parado` e com a porta aberta.
+- **p) Requisito adicional:** foi adicionada a validação de carga da cabine. O sistema controla quantidade de passageiros e peso total, bloqueia o movimento acima dos limites e informa alerta a partir de 80% da capacidade. Essa funcionalidade usa o padrão Chain of Responsibility.
+
+### Requisitos não funcionais
+
+- **SOLID e separação de responsabilidades:** movimentação, estados, escalonamento, comandos, notificações, leitura/exportação CSV e validação de carga ficam distribuídos em classes próprias.
+- **Encapsulamento:** os dados da cabine e das requisições são privados; o acesso ocorre por métodos de operação e consulta.
+- **Tratamento de exceções:** o sistema usa exceções para parâmetros inválidos, tentativa de abrir a porta em movimento, carga excedida e fechamento da porta sem percurso pendente.
+- **Reuso de classes:** os estados, comandos, estratégias, validadores e observadores são implementados por interfaces ou abstrações, permitindo substituição e reutilização.
+- **Baixo acoplamento:** a central depende das abstrações `SubjectInt`, `ObserverInt`, `EscalonamentoInt`, `EstadoElevadorInt` e `ComandoInt` para as principais variações de comportamento.
+- **Padrões de projeto:** são utilizados sete padrões GoF: Singleton, State, Strategy, Command, Observer, Iterator e Chain of Responsibility.
+- **Saída pela interface:** as mensagens de console ficam concentradas em `MenuConsole`; as classes de domínio não imprimem diretamente no terminal.
+- **Execução demonstrável:** o menu permite registrar chamadas, trocar estratégias, avançar passo a passo, atender a fila, controlar a porta, demonstrar a validação de carga e exportar o histórico.
+
 ## Arquivos CSV
 
 ### Entrada: `requisicoes.csv`
@@ -72,6 +104,9 @@ projeto-elevador/
 ├── docs/
 │   ├── [PPS]-20262-projeto-elevador.pdf
 │   ├── DiagramaClassesAtual.svg
+│   ├── diagramas-extensao/
+│   │   ├── class-diagram.svg
+│   │   └── class-diagram2.svg
 │   └── ideacao.png
 └── src/main/java/com/padroesprojeto/elevador/
     ├── ExportadorCSV.java
@@ -124,6 +159,13 @@ O diagrama vetorial abaixo reflete os nomes reais das principais classes e inter
 
 ![Diagrama atual de classes da Central de Comando de Elevador](docs/DiagramaClassesAtual.svg)
 
+### Diagramas gerados pela extensão
+
+Os arquivos em [`docs/diagramas-extensao/`](docs/diagramas-extensao/) são versões auxiliares do diagrama de classes geradas pela extensão da IDE. Eles foram mantidos separados do diagrama principal da entrega para deixar clara a origem de cada artefato:
+
+- [`class-diagram.svg`](docs/diagramas-extensao/class-diagram.svg)
+- [`class-diagram2.svg`](docs/diagramas-extensao/class-diagram2.svg)
+
 ## Requisitos de qualidade e execução
 
 - As chamadas `System.out.print` e `System.out.println` estão concentradas em `MenuConsole`, a camada de interface com o usuário.
@@ -144,13 +186,13 @@ java -cp target/classes com.padroesprojeto.elevador.Main
 
 ### Opções do menu
 
-1. Registrar destino interno.
-2. Registrar chamada externa com pavimento e direção.
-3. Carregar novamente as requisições de `requisicoes.csv`.
-4. Selecionar FCFS, SSTF ou SCAN.
-5. Avançar um passo da simulação.
-6. Atender todas as requisições pendentes.
-7. Tentar abrir a porta.
-8. Fechar a porta.
-9. Embarcar ou desembarcar passageiros.
-0. Exportar `historico_elevador.csv` e sair.
+- **1.** Registrar destino interno.
+- **2.** Registrar chamada externa com pavimento e direção.
+- **3.** Carregar novamente as requisições de `requisicoes.csv`.
+- **4.** Selecionar FCFS, SSTF ou SCAN.
+- **5.** Avançar um passo da simulação.
+- **6.** Atender todas as requisições pendentes.
+- **7.** Tentar abrir a porta.
+- **8.** Fechar a porta.
+- **9.** Embarcar ou desembarcar passageiros.
+- **0.** Exportar `historico_elevador.csv` e sair.

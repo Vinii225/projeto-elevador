@@ -16,7 +16,12 @@ public class EstadoParado implements EstadoElevadorInt {
 
     @Override 
     public void fecharPorta(PainelElevador painel) {
-        painel.alterarPorta(false);
+        if (painel.estaVazia()) {
+            throw new IllegalStateException(
+                    "Não há requisições pendentes para iniciar um percurso."
+            );
+        }
+        painel.iniciarPercurso();
     }
 
     @Override
