@@ -4,56 +4,110 @@
 - **Curso:** Sistemas para Internet
 - **Período:** 5º período, semestre 2026.2
 - **Professor:** Alex Sandro da Cunha Rêgo
-- **Equipe 2 - (Nome e Matrícula)**
+- **Equipe 2**
   - Vinícius Ares (20242370007)
   - Maria Laura (20242370015)
   - Luana Gabriella (20242370026)
 
-## Descrição da solução
+## Descrição
 
-O projeto simula o controle de um elevador e está em desenvolvimento. Atualmente, `PainelElevador` mantém o andar, a porta, o estado e as requisições. A classe `Main` cria uma requisição interna para o terceiro andar e executa a movimentação usando a estratégia FCFS.
+Aplicação de console em Java que simula o controle de um elevador para 10 pavimentos, numerados de 0 a 9. A cabine inicia no térreo, parada e com a porta aberta. O sistema registra chamadas internas e externas, permite escolher entre algoritmos de escalonamento, simula o deslocamento e exporta o histórico para CSV.
+
+A classe `Main` inicializa o Singleton `PainelElevador`, configura SCAN como estratégia inicial, registra os painéis observadores e inicia o `MenuConsole`. Ao iniciar o menu, as requisições de `requisicoes.csv` são carregadas automaticamente.
 
 [Enunciado do projeto](docs/%5BPPS%5D-20262-projeto-elevador.pdf)
 
-## Classes e padrões de projeto
+## Padrões de projeto
 
-A classe `Main` inicia a demonstração, e `PainelElevador` controla os dados e as operações do elevador. No pacote `model`, `Requisicao` representa uma chamada, enquanto `TipoRequisicao` e `Direcao` identificam seu tipo e sentido.
+O código implementa sete padrões GoF:
 
-- **Command** — `Botao` executa um `ComandoInt`. `SolicitarAndar`, `AbrirPorta` e `FecharPorta` encaminham as ações ao painel.
-- **Strategy** — `EscalonamentoInt` define a escolha do próximo andar. `FCFS` seleciona a primeira requisição. `SSTF` e `SCAN` ainda precisam ser implementados, assim como a seleção da estratégia.
-- **State** — `EstadoElevadorInt`, `EstadoParado`, `EstadoSubindo` e `EstadoDescendo` definem o comportamento do painel em cada estado.
-- **Observer** — `ObserverInt`, `PainelInterno` e `PainelExterno` estão definidos. A ligação para receber atualizações do elevador ainda está pendente.
-- **Iterator** — previsto no diagrama para percorrer as requisições.
-- **Chain of Responsibility** — prevista no diagrama para as validações de porta, peso e emergência.
+- **Singleton —** `PainelElevador` centraliza o controle do elevador. É inicializado por `PainelElevador.inicializar(int)` e acessado por `getInstance()`.
+- **State —** `EstadoElevadorInt` define o comportamento dos estados `EstadoParado`, `EstadoSubindo` e `EstadoDescendo`. Os estados controlam movimentação e operação das portas; abrir a porta durante o movimento lança `IllegalStateException`.
+- **Strategy —** `EscalonamentoInt` abstrai a escolha do próximo andar. `FCFS`, `SSTF` e `SCAN` implementam as estratégias selecionáveis pelo menu.
+- **Command —** `Botao` executa objetos `ComandoInt`. `SolicitarAndar`, `AbrirPorta` e `FecharPorta` encapsulam ações do painel.
+- **Observer —** `NotificadorEventos`, que implementa `SubjectInt`, notifica observadores `ObserverInt`. `PainelInterno` e `PainelExterno` recebem atualizações sobre andar, estado e requisições.
+- **Iterator —** `ListaRequisicoes` fornece um `IteradorConcreto` por meio das interfaces `ColetaRequisicoes` e `IteradorRequisicao`, permitindo percorrer as solicitações.
+- **Chain of Responsibility —** `ValidadorCarga` encadeia `ValidadorLimitePessoas`, `ValidadorPesoMaximo` e `ValidadorStatusCarga` para validar a carga antes da movimentação e apresentar seu status.
+
+## Regras implementadas
+
+- O total de pavimentos é definido ao criar a cabine e não pode ser alterado depois.
+- A cabine inicia no andar 0, parada e com a porta aberta.
+- O elevador fecha a porta ao iniciar um percurso e a abre ao chegar ao destino.
+- O State impede a abertura da porta enquanto o elevador está subindo ou descendo.
+- O Chain bloqueia a movimentação com mais de 8 passageiros ou peso total superior a 600 kg. O status de carga sinaliza alerta a partir de 80% da capacidade (480 kg).
+- O SCAN considera o sentido ativo, atende chamadas compatíveis no trajeto e segue até o extremo físico (andar 0 ou último andar) antes de inverter o sentido.
+- FCFS atende pela ordem de chegada; SSTF escolhe a requisição com menor distância do andar atual.
+
+**Limitação conhecida:** ao chegar a um pavimento, `PainelElevador` remove todas as requisições daquele andar. Se houver chamadas externas de sentidos diferentes no mesmo pavimento, ambas podem ser removidas juntas, mesmo que uma não tenha sido atendida no sentido solicitado.
+
+## Arquivos CSV
+
+### Entrada: `requisicoes.csv`
+
+O arquivo de entrada usa o cabeçalho:
+
+```csv
+andar,tipo,direcao,peso
+```
+
+Cada linha informa o pavimento, o tipo (`INTERNA` ou `EXTERNA`), o sentido (`SUBIR`, `DESCER` ou `NENHUMA`) e, opcionalmente, o peso do passageiro em kg. `LeitorCSV` procura o arquivo na raiz do projeto e, como alternativa, no classpath.
+
+O arquivo incluído contém chamadas para os andares 1, 3, 7, 8, 2 e 9. A simulação inicia no andar 0 com SCAN. Portanto, esse cenário não reproduz exatamente o exemplo-base do enunciado, que parte do andar 5.
+
+A opção **3** do menu carrega novamente o CSV. Essa ação adiciona as requisições e os pesos às informações já carregadas; não limpa a fila nem a carga atual.
+
+### Saída: `historico_elevador.csv`
+
+A opção **0** exporta o histórico e encerra a aplicação. O arquivo contém andar, estado, situação da porta, destino e requisições pendentes. A exportação sobrescreve o arquivo existente. O histórico é registrado durante as operações de movimentação.
 
 ## Estrutura do projeto
 
 ```text
 projeto-elevador/
-├── .gitignore
 ├── README.md
 ├── pom.xml
+├── requisicoes.csv
+├── historico_elevador.csv
 ├── docs/
 │   ├── [PPS]-20262-projeto-elevador.pdf
 │   ├── DiagramaUML.png
+│   ├── DiagramaClassesAtual.svg
+│   ├── Captura de tela 2026-12-11 022456.png
 │   └── ideacao.png
 └── src/main/java/com/padroesprojeto/elevador/
+    ├── ExportadorCSV.java
+    ├── LeitorCSV.java
     ├── Main.java
+    ├── MenuConsole.java
     ├── PainelElevador.java
+    ├── chain/
+    │   ├── ValidadorCarga.java
+    │   ├── ValidadorLimitePessoas.java
+    │   ├── ValidadorPesoMaximo.java
+    │   └── ValidadorStatusCarga.java
     ├── command/
     │   ├── AbrirPorta.java
     │   ├── Botao.java
     │   ├── ComandoInt.java
     │   ├── FecharPorta.java
     │   └── SolicitarAndar.java
+    ├── interator/
+    │   ├── ColetaRequisicoes.java
+    │   ├── IteradorConcreto.java
+    │   ├── IteradorRequisicao.java
+    │   └── ListaRequisicoes.java
     ├── model/
+    │   ├── Cabine.java
     │   ├── Direcao.java
     │   ├── Requisicao.java
     │   └── TipoRequisicao.java
     ├── observer/
+    │   ├── NotificadorEventos.java
     │   ├── ObserverInt.java
     │   ├── PainelExterno.java
-    │   └── PainelInterno.java
+    │   ├── PainelInterno.java
+    │   └── SubjectInt.java
     ├── state/
     │   ├── EstadoDescendo.java
     │   ├── EstadoElevadorInt.java
@@ -68,38 +122,37 @@ projeto-elevador/
 
 ## Diagrama de classes
 
-O diagrama representa a arquitetura planejada e inclui componentes ainda em desenvolvimento.
+O diagrama vetorial abaixo reflete os nomes reais das principais classes e interfaces, suas relações e os sete padrões. Métodos auxiliares e alguns atributos foram omitidos para manter a leitura clara. As imagens anteriores (`DiagramaUML.png` e `Captura de tela 2026-12-11 022456.png`) foram mantidas no repositório, mas não são a referência principal da arquitetura atual.
 
-![Diagrama UML da Central de Elevador com os seis padrões de projeto](docs/DiagramaUML.png)
-
-## Requisitos funcionais
-
-A implementação está em desenvolvimento. Os itens abaixo descrevem os requisitos do enunciado e a solução planejada.
-
-- **a.** Configurar a quantidade fixa de pavimentos na criação da central e iniciar o elevador parado no térreo.
-- **b.** Registrar múltiplos destinos da cabina na lista de requisições.
-- **c.** Disponibilizar botões do térreo (`0`) ao último pavimento e comandos para abrir e fechar a porta.
-- **d–e.** Aguardar solicitações no estado parado, com a porta aberta.
-- **f–h.** Escolher o sentido com base no andar atual e no destino, fechar a porta automaticamente antes do movimento e abri-la na chegada.
-- **i–j.** Atualizar os painéis a cada mudança de andar ou estado. Na chegada, remover a solicitação atendida e exibir a lista atualizada.
-- **k.** Registrar chamadas externas com o pavimento de origem e o sentido solicitado.
-- **l–n.** Selecionar a estratégia por configuração ou em tempo de execução. O FCFS atende pela ordem de chegada, o SSTF escolhe a requisição mais próxima e o SCAN atende as solicitações no caminho até o extremo do sentido atual antes de inverter.
-- **o.** Permanecer no último pavimento atendido quando a lista ficar vazia.
-- **p.** Validar sobrecarga e condição de emergência antes da partida, usando a cadeia de validadores prevista no diagrama.
+![Diagrama atual de classes da Central de Comando de Elevador](docs/DiagramaClassesAtual.svg)
 
 ## Requisitos de qualidade e execução
 
-O enunciado pede pelo menos cinco padrões implementados, além de encapsulamento, princípios SOLID, reuso, baixo acoplamento e tratamento de exceções. A atualização dos painéis via Observer é a solução prevista para substituir as mensagens provisórias com `System.out.println()`.
-
-- **E1.** Carregar automaticamente a configuração e as requisições iniciais por CSV. A leitura e os arquivos de cenário estão pendentes.
-- **E2.** Compilar e executar a partir da raiz com JDK 21 e Maven.
-- **E3.** Demonstrar as estratégias com o mesmo cenário. O exemplo do enunciado usa 10 pavimentos, começa no andar 5 com a porta aberta e inclui destinos internos para 1 e 8 e chamadas externas em 3 (subida) e 7 (descida). A simulação desse cenário ainda está pendente.
+- As chamadas `System.out.print` e `System.out.println` estão concentradas em `MenuConsole`, a camada de interface com o usuário.
+- As regras de estado, escalonamento, notificação e validação de carga estão separadas em classes e interfaces próprias.
+- O código usa exceções para sinalizar situações como movimento bloqueado por carga, abertura de porta durante o movimento e parâmetros inválidos.
+- **E1:** as requisições iniciais são carregadas automaticamente de `requisicoes.csv` quando o menu é iniciado.
+- **E2:** o projeto usa Maven e pode ser compilado a partir da raiz com JDK 21.
+- **E3:** o menu permite demonstrar registro de chamadas, troca de estratégia, movimento passo a passo, atendimento da fila, controle da porta e validação da carga. O CSV fornecido é um cenário de demonstração e não é idêntico ao cenário-base do enunciado.
 
 ## Como executar
 
-Com JDK 21 e Maven instalados, execute os comandos abaixo na raiz do projeto. A demonstração atual cria uma solicitação interna para o terceiro andar e imprime o andar, o estado e a situação da porta a cada passo.
+Requisitos: JDK 21 e Maven instalados. Execute os comandos a partir da raiz do projeto:
 
 ```bash
 mvn clean compile
 java -cp target/classes com.padroesprojeto.elevador.Main
 ```
+
+### Opções do menu
+
+1. Registrar destino interno.
+2. Registrar chamada externa com pavimento e direção.
+3. Carregar novamente as requisições de `requisicoes.csv`.
+4. Selecionar FCFS, SSTF ou SCAN.
+5. Avançar um passo da simulação.
+6. Atender todas as requisições pendentes.
+7. Tentar abrir a porta.
+8. Fechar a porta.
+9. Embarcar ou desembarcar passageiros.
+0. Exportar `historico_elevador.csv` e sair.
