@@ -11,7 +11,7 @@ public class PainelExterno implements ObserverInt {
     }
 
     @Override
-    public void update(int andar, String status) {
+    public void update(int andar, String status, String requisicoes) {
         this.andarAtual = andar;
         this.status = status;
     }

@@ -1,6 +1,6 @@
 package com.padroesprojeto.elevador.model;
 
-public class Requisicao {
+public class    Requisicao {
     private final int andar;
     private final TipoRequisicao tipo;
     private final Direcao direcao;
