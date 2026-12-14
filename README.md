@@ -29,6 +29,14 @@ O código implementa sete padrões GoF:
 - **Iterator —** `ListaRequisicoes` fornece um `IteradorConcreto` por meio das interfaces `ColetaRequisicoes` e `IteradorRequisicao`, permitindo percorrer as solicitações.
 - **Chain of Responsibility —** `ValidadorCarga` encadeia `ValidadorLimitePessoas`, `ValidadorPesoMaximo` e `ValidadorStatusCarga` para validar a carga antes da movimentação e apresentar seu status.
 
+## Mapa de estados do elevador
+
+O diagrama resume os três estados implementados pelo padrão State e suas transições principais.
+
+![Diagrama dos estados Parado, Subindo e Descendo](docs/MapaEstadosElevador.svg)
+
+O [arquivo-fonte Mermaid](docs/MapaEstadosElevador.mmd) e a [imagem vetorial SVG](docs/MapaEstadosElevador.svg) estão disponíveis em `docs/`.
+
 ## Regras implementadas
 
 - O total de pavimentos é definido ao criar a cabine e não pode ser alterado depois.
@@ -104,6 +112,8 @@ projeto-elevador/
 ├── docs/
 │   ├── [PPS]-20262-projeto-elevador.pdf
 │   ├── DiagramaClassesAtual.svg
+│   ├── MapaEstadosElevador.mmd
+│   ├── MapaEstadosElevador.svg
 │   ├── diagramas-extensao/
 │   │   ├── class-diagram.svg
 │   │   └── class-diagram2.svg

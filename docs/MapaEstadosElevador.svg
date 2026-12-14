@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" aria-labelledby="title description">
+  <title id="title">Estados do elevador</title>
+  <desc id="description">Diagrama compacto dos estados Parado, Subindo e Descendo, com transições de início de percurso, chegada e abertura da porta.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#526174"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172033; }
+      .state { fill: #f5f8fc; stroke: #526174; stroke-width: 2; }
+      .label { font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .detail { font-size: 13px; fill: #526174; text-anchor: middle; }
+      .transition { fill: none; stroke: #526174; stroke-width: 2; marker-end: url(#arrow); }
+      .caption { font-size: 13px; fill: #344256; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Estado inicial -->
+  <circle cx="58" cy="166" r="9" fill="#172033"/>
+  <path class="transition" d="M68 166 H135"/>
+  <text class="caption" x="101" y="145">início</text>
+
+  <!-- Estados -->
+  <rect class="state" x="140" y="125" width="180" height="82" rx="16"/>
+  <text class="label" x="230" y="160">Parado</text>
+  <text class="detail" x="230" y="184">porta aberta</text>
+
+  <rect class="state" x="590" y="45" width="210" height="82" rx="16"/>
+  <text class="label" x="695" y="80">Subindo</text>
+  <text class="detail" x="695" y="104">porta fechada</text>
+
+  <rect class="state" x="590" y="205" width="210" height="82" rx="16"/>
+  <text class="label" x="695" y="240">Descendo</text>
+  <text class="detail" x="695" y="264">porta fechada</text>
+
+  <!-- Início de percurso -->
+  <path class="transition" d="M320 145 C405 115 480 91 585 87"/>
+  <text class="caption" x="450" y="98">destino acima</text>
+  <text class="caption" x="450" y="115">movimentar / fechar porta</text>
+
+  <path class="transition" d="M320 188 C405 218 480 241 585 245"/>
+  <text class="caption" x="450" y="218">destino abaixo</text>
+  <text class="caption" x="450" y="235">movimentar / fechar porta</text>
+
+  <!-- Chegada -->
+  <path class="transition" d="M590 112 C515 150 410 159 325 163"/>
+  <text class="caption" x="452" y="145">chegou ao destino</text>
+
+  <path class="transition" d="M590 220 C515 182 410 173 325 169"/>
+  <text class="caption" x="452" y="193">chegou ao destino</text>
+
+  <!-- Observação State -->
+  <text class="detail" x="450" y="316">Em movimento: abrir a porta é bloqueado. Cada avanço valida a carga.</text>
+</svg>

@@ -1,0 +1,22 @@
+stateDiagram-v2
+    direction LR
+
+    [*] --> Parado: início
+    Parado --> Subindo: destino acima / fecha porta
+    Parado --> Descendo: destino abaixo / fecha porta
+    Subindo --> Parado: chegou ao destino / abre porta
+    Descendo --> Parado: chegou ao destino / abre porta
+
+    note right of Parado
+      Porta aberta
+    end note
+
+    note right of Subindo
+      Porta fechada
+      Abrir é bloqueado
+    end note
+
+    note right of Descendo
+      Porta fechada
+      Abrir é bloqueado
+    end note
